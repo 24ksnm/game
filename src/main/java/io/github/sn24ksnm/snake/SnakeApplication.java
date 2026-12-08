@@ -1,6 +1,7 @@
 package io.github.sn24ksnm.snake;
 
-import javax.swing.JFrame;
+import io.github.sn24ksnm.snake.ui.GameWindow;
+
 import javax.swing.SwingUtilities;
 
 /**
@@ -12,14 +13,6 @@ public final class SnakeApplication {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(SnakeApplication::createWindow);
-    }
-
-    private static void createWindow() {
-        JFrame window = new JFrame("贪吃蛇");
-        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.setSize(1000, 720);
-        window.setLocationRelativeTo(null);
-        window.setVisible(true);
+        SwingUtilities.invokeLater(() -> new GameWindow().setVisible(true));
     }
 }
