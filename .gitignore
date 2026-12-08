@@ -1,0 +1,18 @@
+# Maven 编译与打包产物
+/target/
+*.class
+
+# IntelliJ IDEA、Eclipse、VS Code 本地配置
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+/out/
+
+# 日志与操作系统临时文件
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
