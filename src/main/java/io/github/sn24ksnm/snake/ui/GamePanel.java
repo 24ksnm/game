@@ -13,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
@@ -30,7 +31,8 @@ final class GamePanel extends JPanel {
     private final Difficulty difficulty;
     private final Consumer<GameResult> onFinish;
 
-    GamePanel(Difficulty difficulty, Runnable onBack, Consumer<GameResult> onFinish) {
+    GamePanel(Difficulty difficulty, Runnable onRestart, Runnable onBack,
+              Consumer<GameResult> onFinish) {
         super(new BorderLayout(0, 24));
         this.difficulty = difficulty;
         this.onFinish = onFinish;
@@ -58,14 +60,25 @@ final class GamePanel extends JPanel {
 
         add(board, BorderLayout.CENTER);
 
+        ActionButton restartButton = new ActionButton("重新开始", false);
+        restartButton.setToolTipText("沿用当前难度，分数和蛇身重新开始");
+        restartButton.addActionListener(event -> {
+            stopGame();
+            onRestart.run();
+        });
         ActionButton backButton = new ActionButton("返回菜单", false);
+        backButton.setToolTipText("结束当前游戏，返回难度选择菜单");
         backButton.addActionListener(event -> {
             stopGame();
             onBack.run();
         });
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
-        footer.add(backButton, BorderLayout.WEST);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        actions.setOpaque(false);
+        actions.add(restartButton);
+        actions.add(backButton);
+        footer.add(actions, BorderLayout.WEST);
         status.setFont(GameTheme.font(Font.PLAIN, 13));
         status.setForeground(GameTheme.MUTED);
         footer.add(status, BorderLayout.EAST);

@@ -66,10 +66,12 @@ final class ResultPanel extends JPanel {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
         actions.setOpaque(false);
         restartButton.setPreferredSize(new Dimension(156, 50));
+        restartButton.setToolTipText("沿用本局难度，分数和蛇身重新开始");
         restartButton.addActionListener(event -> onRestart.run());
         actions.add(restartButton);
         ActionButton backButton = new ActionButton("返回菜单", false);
         backButton.setPreferredSize(new Dimension(156, 50));
+        backButton.setToolTipText("返回菜单，保留已选择的难度");
         backButton.addActionListener(event -> onBack.run());
         actions.add(backButton);
         card.add(actions);

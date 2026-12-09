@@ -21,7 +21,7 @@ public final class GameWindow extends JFrame {
     private final MainMenuPanel menu;
     private final ResultPanel resultPanel;
     private GamePanel game;
-    private GameResult lastResult;
+    private Difficulty currentDifficulty;
 
     public GameWindow() {
         super("贪吃蛇 · SNAKE");
@@ -39,11 +39,9 @@ public final class GameWindow extends JFrame {
 
     private void startGame(Difficulty difficulty) {
         // 每次开始都建立独立页面，避免下一局继承上一局的状态。
-        if (game != null) {
-            game.stopGame();
-            content.remove(game);
-        }
-        game = new GamePanel(difficulty, this::showMenu, this::showResult);
+        releaseGame();
+        currentDifficulty = difficulty;
+        game = new GamePanel(difficulty, this::restartGame, this::showMenu, this::showResult);
         content.add(game, GAME_CARD);
         getRootPane().setDefaultButton(null);
         pages.show(content, GAME_CARD);
@@ -53,34 +51,45 @@ public final class GameWindow extends JFrame {
     }
 
     private void showResult(GameResult result) {
-        game.stopGame();
-        lastResult = result;
         resultPanel.showResult(result);
         pages.show(content, RESULT_CARD);
+        releaseGame();
+        content.revalidate();
+        content.repaint();
         getRootPane().setDefaultButton(resultPanel.getRestartButton());
         resultPanel.getRestartButton().requestFocusInWindow();
     }
 
     private void restartGame() {
-        if (lastResult != null) {
-            startGame(lastResult.difficulty());
+        if (currentDifficulty != null) {
+            startGame(currentDifficulty);
         }
     }
 
     private void showMenu() {
-        if (game != null) {
-            game.stopGame();
-        }
         pages.show(content, MENU_CARD);
+        releaseGame();
+        currentDifficulty = null;
+        content.revalidate();
+        content.repaint();
         getRootPane().setDefaultButton(menu.getStartButton());
         menu.getStartButton().requestFocusInWindow();
     }
 
-    @Override
-    public void dispose() {
+    /**
+     * 切换页面前停止旧计时器并移除旧游戏；新一局通过重新构造模型重置全部状态。
+     */
+    private void releaseGame() {
         if (game != null) {
             game.stopGame();
+            content.remove(game);
+            game = null;
         }
+    }
+
+    @Override
+    public void dispose() {
+        releaseGame();
         super.dispose();
     }
 }
