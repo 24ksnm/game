@@ -22,7 +22,8 @@ import java.awt.event.KeyEvent;
 final class GamePanel extends JPanel {
     private final SnakeModel model = new SnakeModel();
     private final BoardPanel board = new BoardPanel(model);
-    private final JLabel status = new JLabel("方向键 / WASD 控制 · 碰撞后停止移动");
+    private final JLabel status = new JLabel("方向键 / WASD 控制 · 每个食物 +10 分");
+    private final JLabel score = new JLabel("得分  0");
     private final Timer moveTimer;
 
     GamePanel(Difficulty difficulty, Runnable onBack) {
@@ -37,7 +38,6 @@ final class GamePanel extends JPanel {
         title.setFont(GameTheme.font(Font.BOLD, 24));
         title.setForeground(GameTheme.TEXT);
         header.add(title, BorderLayout.WEST);
-        JLabel score = new JLabel("得分  0");
         score.setFont(GameTheme.font(Font.BOLD, 20));
         score.setForeground(GameTheme.TEXT);
         header.add(score, BorderLayout.EAST);
@@ -67,7 +67,7 @@ final class GamePanel extends JPanel {
     }
 
     void startGame() {
-        if (!model.isBlocked()) {
+        if (!model.isBlocked() && !model.isBoardFull()) {
             moveTimer.start();
             requestFocusInWindow();
         }
@@ -84,7 +84,13 @@ final class GamePanel extends JPanel {
     }
 
     private void advance() {
-        if (!model.advance()) {
+        boolean moved = model.advance();
+        score.setText("得分  " + model.getScore());
+        if (model.isBoardFull()) {
+            stopGame();
+            status.setText("棋盘已填满 · 得分 " + model.getScore());
+            status.setForeground(GameTheme.ACCENT);
+        } else if (!moved) {
             stopGame();
             status.setText("发生碰撞 · 返回菜单可重新开始");
             status.setForeground(GameTheme.ACCENT);

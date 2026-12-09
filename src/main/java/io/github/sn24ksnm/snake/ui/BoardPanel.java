@@ -39,6 +39,7 @@ final class BoardPanel extends JPanel {
         GameTheme.smooth(canvas);
         canvas.translate((getWidth() - boardWidth) / 2, (getHeight() - boardHeight) / 2);
         paintGrid(canvas, boardWidth, boardHeight, cellSize);
+        paintFood(canvas, cellSize);
         paintSnake(canvas, cellSize);
         canvas.dispose();
     }
@@ -55,6 +56,24 @@ final class BoardPanel extends JPanel {
         }
         canvas.setColor(GameTheme.BORDER);
         canvas.drawRect(0, 0, width, height);
+    }
+
+    private void paintFood(Graphics2D canvas, int size) {
+        Cell food = model.getFood();
+        if (food == null) {
+            return;
+        }
+        int inset = Math.max(2, size / 5);
+        int diameter = size - 2 * inset;
+        int x = food.column() * size + inset;
+        int y = food.row() * size + inset;
+        canvas.setColor(GameTheme.ACCENT_LIGHT);
+        canvas.fillOval(food.column() * size + 1, food.row() * size + 1, size - 2, size - 2);
+        canvas.setColor(GameTheme.ACCENT);
+        canvas.fillRoundRect(x, y, diameter, diameter, size / 3, size / 3);
+        canvas.setColor(new Color(0xFFD4B7));
+        int highlightSize = Math.max(2, size / 6);
+        canvas.fillOval(x + diameter / 4, y + diameter / 5, highlightSize, highlightSize);
     }
 
     private void paintSnake(Graphics2D canvas, int size) {
