@@ -23,7 +23,7 @@ public final class SnakeModel {
     private Direction direction = Direction.RIGHT;
     private Direction nextDirection = Direction.RIGHT;
     private boolean turnPending;
-    private boolean blocked;
+    private GameStatus status = GameStatus.RUNNING;
 
     public SnakeModel() {
         int headColumn = COLUMNS / 2;
@@ -39,7 +39,7 @@ public final class SnakeModel {
      */
     public void requestDirection(Direction requested) {
         Objects.requireNonNull(requested, "方向不能为空");
-        if (blocked || isBoardFull() || turnPending
+        if (isOver() || turnPending
                 || requested == direction || direction.isOpposite(requested)) {
             return;
         }
@@ -51,16 +51,20 @@ public final class SnakeModel {
      * 尝试移动一格。碰撞时保留最后一帧合法位置，后续调用不再改变状态。
      */
     public boolean advance() {
-        if (blocked || isBoardFull()) {
+        if (isOver()) {
             return false;
         }
         direction = nextDirection;
         turnPending = false;
         Cell nextHead = body.getFirst().next(direction);
-        // 在移除尾巴之前检查整个身体，蛇头进入尾巴所在格也算碰撞。
         if (nextHead.column() < 0 || nextHead.column() >= COLUMNS
-                || nextHead.row() < 0 || nextHead.row() >= ROWS || body.contains(nextHead)) {
-            blocked = true;
+                || nextHead.row() < 0 || nextHead.row() >= ROWS) {
+            status = GameStatus.WALL_COLLISION;
+            return false;
+        }
+        // 在移除尾巴之前检查整个身体，蛇头进入尾巴所在格也算死亡。
+        if (body.contains(nextHead)) {
+            status = GameStatus.SELF_COLLISION;
             return false;
         }
         body.addFirst(nextHead);
@@ -88,6 +92,9 @@ public final class SnakeModel {
         // 从空格中等概率选择，棋盘接近填满时也不会因反复随机碰撞而卡住。
         food = available.isEmpty() ? null
                 : available.get(ThreadLocalRandom.current().nextInt(available.size()));
+        if (food == null) {
+            status = GameStatus.BOARD_FILLED;
+        }
     }
 
     /**
@@ -101,10 +108,6 @@ public final class SnakeModel {
         return score;
     }
 
-    public boolean isBoardFull() {
-        return food == null;
-    }
-
     public List<Cell> getBody() {
         return List.copyOf(body);
     }
@@ -113,7 +116,11 @@ public final class SnakeModel {
         return direction;
     }
 
-    public boolean isBlocked() {
-        return blocked;
+    public GameStatus getStatus() {
+        return status;
+    }
+
+    public boolean isOver() {
+        return status != GameStatus.RUNNING;
     }
 }

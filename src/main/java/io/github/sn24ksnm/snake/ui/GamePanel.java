@@ -2,6 +2,7 @@ package io.github.sn24ksnm.snake.ui;
 
 import io.github.sn24ksnm.snake.model.Difficulty;
 import io.github.sn24ksnm.snake.model.Direction;
+import io.github.sn24ksnm.snake.model.GameResult;
 import io.github.sn24ksnm.snake.model.SnakeModel;
 
 import javax.swing.AbstractAction;
@@ -15,6 +16,7 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.function.Consumer;
 
 /**
  * 游戏页面负责键盘输入与定时移动，所有状态更新都在 Swing 事件调度线程中完成。
@@ -25,9 +27,13 @@ final class GamePanel extends JPanel {
     private final JLabel status = new JLabel("方向键 / WASD 控制 · 每个食物 +10 分");
     private final JLabel score = new JLabel("得分  0");
     private final Timer moveTimer;
+    private final Difficulty difficulty;
+    private final Consumer<GameResult> onFinish;
 
-    GamePanel(Difficulty difficulty, Runnable onBack) {
+    GamePanel(Difficulty difficulty, Runnable onBack, Consumer<GameResult> onFinish) {
         super(new BorderLayout(0, 24));
+        this.difficulty = difficulty;
+        this.onFinish = onFinish;
         setBackground(GameTheme.BACKGROUND);
         setFocusable(true);
         setBorder(BorderFactory.createEmptyBorder(28, 40, 28, 40));
@@ -75,7 +81,7 @@ final class GamePanel extends JPanel {
     }
 
     void startGame() {
-        if (!model.isBlocked() && !model.isBoardFull()) {
+        if (!model.isOver()) {
             moveTimer.start();
             requestFocusInWindow();
         }
@@ -92,18 +98,17 @@ final class GamePanel extends JPanel {
     }
 
     private void advance() {
-        boolean moved = model.advance();
-        score.setText("得分  " + model.getScore());
-        if (model.isBoardFull()) {
-            stopGame();
-            status.setText("棋盘已填满 · 得分 " + model.getScore());
-            status.setForeground(GameTheme.ACCENT);
-        } else if (!moved) {
-            stopGame();
-            status.setText("发生碰撞 · 返回菜单可重新开始");
-            status.setForeground(GameTheme.ACCENT);
+        // 页面离开后忽略已排队的定时事件，防止重复结算或覆盖菜单。
+        if (!moveTimer.isRunning()) {
+            return;
         }
+        model.advance();
+        score.setText("得分  " + model.getScore());
         board.repaint();
+        if (model.isOver()) {
+            stopGame();
+            onFinish.accept(new GameResult(difficulty, model.getScore(), model.getStatus()));
+        }
     }
 
     private void bindDirection(Direction direction, int arrowKey, int letterKey) {
@@ -114,7 +119,9 @@ final class GamePanel extends JPanel {
         getActionMap().put(actionName, new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent event) {
-                model.requestDirection(direction);
+                if (moveTimer.isRunning()) {
+                    model.requestDirection(direction);
+                }
             }
         });
     }

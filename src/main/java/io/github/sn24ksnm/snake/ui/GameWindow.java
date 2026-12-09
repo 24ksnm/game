@@ -1,6 +1,7 @@
 package io.github.sn24ksnm.snake.ui;
 
 import io.github.sn24ksnm.snake.model.Difficulty;
+import io.github.sn24ksnm.snake.model.GameResult;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -13,11 +14,14 @@ import java.awt.Dimension;
 public final class GameWindow extends JFrame {
     private static final String MENU_CARD = "menu";
     private static final String GAME_CARD = "game";
+    private static final String RESULT_CARD = "result";
 
     private final CardLayout pages = new CardLayout();
     private final JPanel content = new JPanel(pages);
     private final MainMenuPanel menu;
+    private final ResultPanel resultPanel;
     private GamePanel game;
+    private GameResult lastResult;
 
     public GameWindow() {
         super("贪吃蛇 · SNAKE");
@@ -25,7 +29,9 @@ public final class GameWindow extends JFrame {
         setSize(1000, 720);
         setMinimumSize(new Dimension(960, 680));
         menu = new MainMenuPanel(this::startGame, this::dispose);
+        resultPanel = new ResultPanel(this::restartGame, this::showMenu);
         content.add(menu, MENU_CARD);
+        content.add(resultPanel, RESULT_CARD);
         setContentPane(content);
         getRootPane().setDefaultButton(menu.getStartButton());
         setLocationRelativeTo(null);
@@ -37,13 +43,28 @@ public final class GameWindow extends JFrame {
             game.stopGame();
             content.remove(game);
         }
-        game = new GamePanel(difficulty, this::showMenu);
+        game = new GamePanel(difficulty, this::showMenu, this::showResult);
         content.add(game, GAME_CARD);
         getRootPane().setDefaultButton(null);
         pages.show(content, GAME_CARD);
         content.revalidate();
         content.repaint();
         game.startGame();
+    }
+
+    private void showResult(GameResult result) {
+        game.stopGame();
+        lastResult = result;
+        resultPanel.showResult(result);
+        pages.show(content, RESULT_CARD);
+        getRootPane().setDefaultButton(resultPanel.getRestartButton());
+        resultPanel.getRestartButton().requestFocusInWindow();
+    }
+
+    private void restartGame() {
+        if (lastResult != null) {
+            startGame(lastResult.difficulty());
+        }
     }
 
     private void showMenu() {
