@@ -37,7 +37,14 @@ final class GamePanel extends JPanel {
         JLabel title = new JLabel(difficulty.getDisplayName() + "模式");
         title.setFont(GameTheme.font(Font.BOLD, 24));
         title.setForeground(GameTheme.TEXT);
-        header.add(title, BorderLayout.WEST);
+        JPanel modeInfo = new JPanel(new BorderLayout(0, 4));
+        modeInfo.setOpaque(false);
+        modeInfo.add(title, BorderLayout.NORTH);
+        JLabel speed = new JLabel(difficulty.getSpeedDescription() + " · 本局速度固定");
+        speed.setFont(GameTheme.font(Font.PLAIN, 12));
+        speed.setForeground(GameTheme.MUTED);
+        modeInfo.add(speed, BorderLayout.SOUTH);
+        header.add(modeInfo, BorderLayout.WEST);
         score.setFont(GameTheme.font(Font.BOLD, 20));
         score.setForeground(GameTheme.TEXT);
         header.add(score, BorderLayout.EAST);
@@ -58,6 +65,7 @@ final class GamePanel extends JPanel {
         footer.add(status, BorderLayout.EAST);
         add(footer, BorderLayout.SOUTH);
 
+        // 一局内始终使用菜单选定的移动间隔，得分和蛇身长度不影响速度。
         moveTimer = new Timer(difficulty.getMoveIntervalMillis(), event -> advance());
         moveTimer.setCoalesce(true);
         bindDirection(Direction.UP, KeyEvent.VK_UP, KeyEvent.VK_W);

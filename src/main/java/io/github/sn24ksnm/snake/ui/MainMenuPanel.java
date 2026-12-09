@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 final class MainMenuPanel extends JPanel {
     private Difficulty selectedDifficulty = Difficulty.EASY;
     private final ActionButton startButton = new ActionButton("开始游戏  →", true);
+    private final JLabel difficultySummary = label("", Font.PLAIN, 12, true);
 
     MainMenuPanel(Consumer<Difficulty> onStart, Runnable onExit) {
         super(new BorderLayout(0, 24));
@@ -69,7 +70,8 @@ final class MainMenuPanel extends JPanel {
         JPanel controls = transparentPanel(new BorderLayout(0, 16));
         JPanel heading = transparentPanel(new BorderLayout());
         heading.add(label("选择难度", Font.BOLD, 16, false), BorderLayout.WEST);
-        heading.add(label("难度仅影响移动速度", Font.PLAIN, 12, true), BorderLayout.EAST);
+        updateDifficultySummary();
+        heading.add(difficultySummary, BorderLayout.EAST);
         controls.add(heading, BorderLayout.NORTH);
 
         JPanel options = transparentPanel(new GridLayout(1, 3, 14, 0));
@@ -77,7 +79,10 @@ final class MainMenuPanel extends JPanel {
         for (Difficulty difficulty : Difficulty.values()) {
             DifficultyButton option = new DifficultyButton(difficulty);
             option.setSelected(difficulty == selectedDifficulty);
-            option.addActionListener(event -> selectedDifficulty = difficulty);
+            option.addActionListener(event -> {
+                selectedDifficulty = difficulty;
+                updateDifficultySummary();
+            });
             difficultyGroup.add(option);
             options.add(option);
         }
@@ -98,6 +103,11 @@ final class MainMenuPanel extends JPanel {
         footer.add(label("方向键 / WASD 控制", Font.PLAIN, 12, true), BorderLayout.EAST);
         controls.add(footer, BorderLayout.SOUTH);
         return controls;
+    }
+
+    private void updateDifficultySummary() {
+        difficultySummary.setText(selectedDifficulty.getDisplayName() + " · "
+                + selectedDifficulty.getSpeedDescription() + " · 仅改变速度，局内固定");
     }
 
     private static JPanel transparentPanel(java.awt.LayoutManager layout) {

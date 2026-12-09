@@ -27,8 +27,9 @@ final class DifficultyButton extends JToggleButton {
         setOpaque(false);
         setRolloverEnabled(true);
         getAccessibleContext().setAccessibleName(difficulty.getDisplayName() + "，"
-                + difficulty.getDescription());
-        setToolTipText(difficulty.getDisplayName() + "：" + difficulty.getDescription());
+                + difficulty.getDescription() + "，" + difficulty.getSpeedDescription());
+        setToolTipText(difficulty.getDisplayName() + "：" + difficulty.getSpeedDescription()
+                + "，本局速度固定");
     }
 
     @Override
@@ -50,6 +51,8 @@ final class DifficultyButton extends JToggleButton {
         canvas.setFont(GameTheme.font(Font.PLAIN, 13));
         canvas.setColor(GameTheme.MUTED);
         canvas.drawString(difficulty.getDescription(), 22, 67);
+        canvas.setFont(GameTheme.font(Font.PLAIN, 12));
+        canvas.drawString(difficulty.getSpeedDescription(), 22, 89);
 
         int indicatorX = getWidth() - 36;
         canvas.setColor(isSelected() ? GameTheme.ACCENT : GameTheme.BORDER);
